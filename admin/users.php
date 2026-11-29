@@ -21,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
 
     $userId  = (int) ($_POST['id'] ?? 0);
-    $newRole = $_POST['role'] ?? '';
+    $newRole = post_str('role');
 
     $stmt = $pdo->prepare('SELECT id, username, role FROM users WHERE id = ?');
     $stmt->execute([$userId]);
@@ -29,13 +29,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!$target) {
         flash('error', 'Korisnik ne postoji.');
-    } elseif (!is_string($newRole) || !isset(USER_ROLES[$newRole])) {
+    } elseif (!isset(USER_ROLES[$newRole])) {
         flash('error', 'Nepoznata uloga.');
     } elseif ($target['id'] === $me['id']) {
         // The form is hidden on your own row, but a forged POST could still send it
         flash('error', 'Ne možete promeniti sopstvenu ulogu.');
     } elseif ($target['role'] === $newRole) {
-        flash('success', "Uloga korisnika {$target['username']} je već {$newRole}.");
+        flash('success', "Uloga korisnika {$target['username']} je već " . USER_ROLES[$newRole] . '.');
     } else {
         // Never leave the site without an admin: count admins before demoting one
         $admins = (int) $pdo->query("SELECT COUNT(*) FROM users WHERE role = 'admin'")->fetchColumn();
@@ -45,7 +45,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $stmt = $pdo->prepare('UPDATE users SET role = ? WHERE id = ?');
             $stmt->execute([$newRole, $target['id']]);
-            flash('success', "Uloga korisnika {$target['username']} promenjena: {$target['role']} → {$newRole}");
+            flash('success', "Uloga korisnika {$target['username']} promenjena: "
+                . USER_ROLES[$target['role']] . ' → ' . USER_ROLES[$newRole]);
         }
     }
 

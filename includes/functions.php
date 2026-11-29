@@ -20,6 +20,18 @@ function query_int(string $key, int $default = 0): int {
     return $value === false ? $default : $value;
 }
 
+// ---------- Reading a POST form field safely ----------
+// Same problem as above: a forged form can send name[]=x, and trim()/strlen()/password_verify() on an
+// array crash the page (TypeError). Always returns a string: missing or array -> ''.
+// $trim = false for passwords (spaces in a password are part of it).
+function post_str(string $key, bool $trim = true): string {
+    $value = $_POST[$key] ?? '';
+    if (!is_string($value)) {
+        return '';
+    }
+    return $trim ? trim($value) : $value;
+}
+
 // Build a URL inside the project: url('login.php') -> /gameBacklog/login.php
 function url(string $path = ''): string {
     return BASE_URL . '/' . ltrim($path, '/');
@@ -58,7 +70,9 @@ function post_too_large(): bool {
 }
 
 function verify_csrf(): void {
-    if (!hash_equals(csrf_token(), $_POST['csrf'] ?? '')) {
+    $token = $_POST['csrf'] ?? '';
+    // is_string: a forged "csrf[]=x" is an array, which would crash hash_equals()
+    if (!is_string($token) || !hash_equals(csrf_token(), $token)) {
         http_response_code(400);
         exit('Nevažeći CSRF token.');
     }
@@ -77,7 +91,7 @@ function get_flashes(): array {
 
 // Refill a form field after a failed submit
 function old(string $key): string {
-    return e($_POST[$key] ?? '');
+    return e(post_str($key));
 }
 
 // ---------- Games ----------
@@ -101,6 +115,9 @@ function delete_cover_file(?string $fileName): void {
         }
     }
 }
+
+// Allowed usernames: 3–30 letters, digits or _ (register.php, profile_edit.php, admin/user_reset_name.php)
+const USERNAME_REGEX = '/^[a-zA-Z0-9_]{3,30}$/';
 
 // The 3 values of the users.role ENUM => Serbian label. The keys are also the whitelist of valid roles.
 const USER_ROLES = [
@@ -143,6 +160,39 @@ function empty_to_null(string $value): ?string {
 // "2026-03-15" or "2026-03-15 18:20:00" -> "15.03.2026"; NULL -> "—"
 function format_date(?string $date): string {
     return $date ? date('d.m.Y', strtotime($date)) : '—';
+}
+
+// ---------- Statistics: months ----------
+
+const MONTHS_SR = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'avg', 'sep', 'okt', 'nov', 'dec'];
+
+// Chart.js from the CDN (exact version, so an update can't break the page); used only on statistics pages
+const CHART_JS_URL = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js';
+
+// The last $count months, oldest first, every value 0: ['2025-12' => 0, ..., '2026-11' => 0].
+// SQL only returns months that HAVE rows, so the page fills its results into this array – no gaps in the chart.
+function empty_months(int $count): array {
+    $months = [];
+    for ($i = $count - 1; $i >= 0; $i--) {
+        $months[date('Y-m', strtotime("first day of -$i months"))] = 0;
+    }
+    return $months;
+}
+
+// "2026-11" -> "nov 2026"
+function month_label(string $yearMonth): string {
+    [$year, $month] = explode('-', $yearMonth);
+    return MONTHS_SR[(int) $month - 1] . ' ' . $year;
+}
+
+// Short version of a long text, e.g. a review on the home page: at most $length characters + "…".
+// mb_ functions count characters, not bytes – substr() could cut "č" in half and leave a broken character.
+function excerpt(string $text, int $length = 150): string {
+    $text = trim(preg_replace('/\s+/u', ' ', $text));      // new lines and double spaces -> one space
+    if (mb_strlen($text) <= $length) {
+        return $text;
+    }
+    return rtrim(mb_substr($text, 0, $length)) . '…';
 }
 
 // Show a friendly 404 page and stop

@@ -44,6 +44,9 @@ require __DIR__ . '/../includes/header.php';
     </li>
 </ul>
 
-<p><a class="btn" href="<?= url('admin/game_form.php') ?>">Dodaj igru</a></p>
+<p class="export-actions">
+    <a class="btn" href="<?= url('admin/game_form.php') ?>">Dodaj igru</a>
+    <a class="btn btn-secondary" href="<?= url('admin/stats.php') ?>">Statistika sistema</a>
+</p>
 
 <?php require __DIR__ . '/../includes/footer.php'; ?>

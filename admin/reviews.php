@@ -19,7 +19,7 @@ $page = query_int('page', 1);
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
     $entryId = (int) ($_POST['id'] ?? 0);
-    $action  = $_POST['action'] ?? '';
+    $action  = post_str('action');
 
     if ($action === 'hide' || $action === 'restore') {
         $removed = $action === 'hide' ? 1 : 0;
@@ -45,7 +45,7 @@ $offset     = ($page - 1) * $perPage;
 
 // ---------- Reviews of the selected tab, newest first ----------
 $stmt = $pdo->prepare('SELECT e.id, e.rating, e.review, e.created_at, e.review_removed,
-                              g.id AS game_id, g.title, u.username, u.is_public
+                              g.id AS game_id, g.title, u.id AS user_id, u.username, u.role, u.is_public
                          FROM entries e
                          JOIN games g ON g.id = e.game_id
                          JOIN users u ON u.id = e.user_id
@@ -84,6 +84,14 @@ require __DIR__ . '/../includes/header.php';
                 <a href="<?= url('profile.php?u=' . urlencode($r['username'])) ?>"><?= e($r['username']) ?></a>
             <?php else: ?>
                 <span><?= e($r['username']) ?></span>
+            <?php endif; ?>
+            <?php if ($r['role'] === 'user'): ?>
+                <?php
+                // Only regular users' names can be reset; afterwards come back to this tab and page
+                $resetUser   = ['id' => $r['user_id'], 'username' => $r['username']];
+                $resetFields = ['return' => 'reviews', 'tab' => $tab, 'page' => $page];
+                require __DIR__ . '/../includes/reset_name_form.php';
+                ?>
             <?php endif; ?>
             <?php if ($r['rating'] !== null): ?>
                 <span class="rating">★ <?= $r['rating'] ?>/10</span>

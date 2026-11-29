@@ -11,6 +11,7 @@ CREATE TABLE users (
     password_hash VARCHAR(255) NOT NULL,
     role          ENUM('user','moderator','admin') NOT NULL DEFAULT 'user',
     is_public     TINYINT(1)   NOT NULL DEFAULT 1,
+    username_reset TINYINT(1)  NOT NULL DEFAULT 0,   -- 1 = a moderator replaced an inappropriate username
     created_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

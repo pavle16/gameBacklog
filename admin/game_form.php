@@ -45,9 +45,9 @@ $isPost   = $_SERVER['REQUEST_METHOD'] === 'POST' && !$tooLarge;
 // ---------- 2. Current form values ----------
 if ($isPost) {
     $values = [
-        'title'        => trim($_POST['title'] ?? ''),
-        'release_year' => trim($_POST['release_year'] ?? ''),
-        'description'  => trim($_POST['description'] ?? ''),
+        'title'        => post_str('title'),
+        'release_year' => post_str('release_year'),
+        'description'  => post_str('description'),
     ];
     $selectedGenres    = posted_ids('genres', $genreIds);
     $selectedPlatforms = posted_ids('platforms', $platformIds);

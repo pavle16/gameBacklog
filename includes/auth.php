@@ -7,7 +7,7 @@ function current_user(): ?array {
         $loaded = true;
         if (!empty($_SESSION['user_id'])) {
             global $pdo;
-            $stmt = $pdo->prepare('SELECT id, username, email, role, is_public, created_at FROM users WHERE id = ?');
+            $stmt = $pdo->prepare('SELECT id, username, email, role, is_public, username_reset, created_at FROM users WHERE id = ?');
             $stmt->execute([$_SESSION['user_id']]);
             $user = $stmt->fetch() ?: null;
             if (!$user) unset($_SESSION['user_id']);   // user was deleted

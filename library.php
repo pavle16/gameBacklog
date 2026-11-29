@@ -41,6 +41,15 @@ require __DIR__ . '/includes/header.php';
 ?>
 <h1>Moja biblioteka</h1>
 
+<?php if ($counts['all'] > 0): ?>
+    <!-- Plain GET links: the export only reads the logged-in user's own data -->
+    <div class="export-actions">
+        <a class="btn btn-secondary btn-small" href="<?= url('api/export.php?format=csv') ?>">Izvezi CSV</a>
+        <a class="btn btn-secondary btn-small" href="<?= url('api/export.php?format=json') ?>">Izvezi JSON</a>
+        <a class="btn btn-small" href="<?= url('stats.php') ?>">Statistika</a>
+    </div>
+<?php endif; ?>
+
 <ul class="tabs">
     <?php foreach ($tabs as $key => $label): ?>
         <li>

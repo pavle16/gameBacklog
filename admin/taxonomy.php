@@ -30,14 +30,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
 
     // "add_genre" -> operation "add", type "genre"
-    $parts = explode('_', $_POST['action'] ?? '', 2);
+    $parts = explode('_', post_str('action'), 2);
     $op    = $parts[0];
     $type  = $parts[1] ?? '';
 
     if (isset($types[$type]) && in_array($op, ['add', 'rename', 'delete'], true)) {
         $t    = $types[$type];
         $id   = (int) ($_POST['id'] ?? 0);
-        $name = trim($_POST['name'] ?? '');
+        $name = post_str('name');
 
         // ----- add / rename: validate the name -----
         if ($op === 'add' || $op === 'rename') {

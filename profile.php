@@ -6,7 +6,7 @@ $username = query_str('u');
 
 $profile = null;
 if ($username !== '') {
-    $stmt = $pdo->prepare('SELECT id, username, is_public, created_at FROM users WHERE username = ?');
+    $stmt = $pdo->prepare('SELECT id, username, role, is_public, created_at FROM users WHERE username = ?');
     $stmt->execute([$username]);
     $profile = $stmt->fetch();
 }
@@ -20,6 +20,11 @@ $isOwner = $viewer !== null && $viewer['id'] === $profile['id'];
 $isAdmin = has_role('admin');
 $canSee  = $profile['is_public'] || $isOwner || $isAdmin;
 
+// Moderators/admins can reset a regular user's inappropriate name (also on a private profile – the name is shown there too)
+$canResetName = has_role('moderator', 'admin') && $profile['role'] === 'user';
+$resetUser    = $profile;
+$resetFields  = ['return' => 'profile'];
+
 $pageTitle = $profile['username'];
 
 if (!$canSee) {
@@ -27,6 +32,9 @@ if (!$canSee) {
     require __DIR__ . '/includes/header.php';
     ?>
     <h1><?= e($profile['username']) ?></h1>
+    <?php if ($canResetName): ?>
+        <div class="profile-actions"><?php require __DIR__ . '/includes/reset_name_form.php'; ?></div>
+    <?php endif; ?>
     <div class="empty-state">
         <p>Ovaj profil je privatan.</p>
         <a href="<?= url('catalog.php') ?>">Nazad na katalog</a>
@@ -111,6 +119,9 @@ require __DIR__ . '/includes/header.php';
     </ul>
     <?php if ($isOwner): ?>
         <a class="btn btn-secondary btn-small" href="<?= url('library.php') ?>">Uredi biblioteku</a>
+    <?php endif; ?>
+    <?php if ($canResetName): ?>
+        <div class="profile-actions"><?php require __DIR__ . '/includes/reset_name_form.php'; ?></div>
     <?php endif; ?>
 </header>
 

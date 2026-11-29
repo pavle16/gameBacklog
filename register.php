@@ -6,12 +6,12 @@ $errors = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
-    $username  = trim($_POST['username'] ?? '');
-    $email     = trim($_POST['email'] ?? '');
-    $password  = $_POST['password'] ?? '';
-    $password2 = $_POST['password_confirm'] ?? '';
+    $username  = post_str('username');
+    $email     = post_str('email');
+    $password  = post_str('password', false);
+    $password2 = post_str('password_confirm', false);
 
-    if (!preg_match('/^[a-zA-Z0-9_]{3,30}$/', $username)) {
+    if (!preg_match(USERNAME_REGEX, $username)) {
         $errors[] = 'Korisničko ime: 3–30 karaktera (slova, brojevi, _).';
     }
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {

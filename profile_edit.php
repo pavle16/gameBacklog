@@ -9,14 +9,14 @@ $errors = ['profile' => [], 'privacy' => [], 'password' => []];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
-    $action = $_POST['action'] ?? '';
+    $action = post_str('action');
 
     // ---------- 1. Basic info: username + email ----------
     if ($action === 'profile') {
-        $username = trim($_POST['username'] ?? '');
-        $email    = trim($_POST['email'] ?? '');
+        $username = post_str('username');
+        $email    = post_str('email');
 
-        if (!preg_match('/^[a-zA-Z0-9_]{3,30}$/', $username)) {
+        if (!preg_match(USERNAME_REGEX, $username)) {
             $errors['profile'][] = 'Korisničko ime: 3–30 karaktera (slova, brojevi, _).';
         }
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -34,8 +34,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if (!$errors['profile']) {
-            $stmt = $pdo->prepare('UPDATE users SET username = ?, email = ? WHERE id = ?');
-            $stmt->execute([$username, $email, $user['id']]);
+            // A new username clears the "moderator reset your name" notice; saving only the email keeps it
+            $usernameReset = $username === $user['username'] ? $user['username_reset'] : 0;
+
+            $stmt = $pdo->prepare('UPDATE users SET username = ?, email = ?, username_reset = ? WHERE id = ?');
+            $stmt->execute([$username, $email, $usernameReset, $user['id']]);
             flash('success', 'Podaci su sačuvani.');
             redirect('profile_edit.php');
         }
@@ -52,9 +55,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // ---------- 3. Change password ----------
     if ($action === 'password') {
-        $current   = $_POST['current_password'] ?? '';
-        $new       = $_POST['new_password'] ?? '';
-        $new2      = $_POST['new_password_confirm'] ?? '';
+        $current   = post_str('current_password', false);
+        $new       = post_str('new_password', false);
+        $new2      = post_str('new_password_confirm', false);
 
         // password_hash is not in current_user(), so load it separately
         $stmt = $pdo->prepare('SELECT password_hash FROM users WHERE id = ?');
@@ -82,8 +85,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 // Form values: after a failed submit show what was typed, otherwise the saved values
-$formUsername = $_POST['username'] ?? $user['username'];
-$formEmail    = $_POST['email'] ?? $user['email'];
+$formUsername = isset($_POST['username']) ? post_str('username') : $user['username'];
+$formEmail    = isset($_POST['email']) ? post_str('email') : $user['email'];
 
 $pageTitle = 'Moj profil';
 require __DIR__ . '/includes/header.php';

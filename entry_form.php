@@ -53,9 +53,10 @@ $fields = ['status', 'rating', 'review', 'notes', 'started_at', 'finished_at', '
 
 // ---------- 2. Current form values ----------
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    verify_csrf();                              // first thing in POST handling, before reading any field
     $values = [];
     foreach ($fields as $f) {
-        $values[$f] = trim($_POST[$f] ?? '');   // fields disabled by JS are not sent -> ''
+        $values[$f] = post_str($f);         // fields disabled by JS are not sent -> ''
     }
 } elseif ($isEdit) {
     $values = [];
@@ -71,8 +72,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $errors = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    verify_csrf();
-
     $status   = $values['status'];
     $rating   = $values['rating'];
     $started  = $values['started_at'];

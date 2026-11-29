@@ -14,6 +14,7 @@
         <a href="<?= url('catalog.php') ?>">Katalog</a>
         <?php if ($user): ?>
             <a href="<?= url('library.php') ?>">Moja biblioteka</a>
+            <a href="<?= url('stats.php') ?>">Statistika</a>
             <?php if (has_role('moderator', 'admin')): ?>
                 <a href="<?= url('admin/moderation.php') ?>">Moderacija</a>
             <?php endif; ?>
@@ -33,6 +34,13 @@
     </nav>
 </header>
 <main class="container">
+<?php if ($user && $user['username_reset']): ?>
+    <!-- Not a flash: stays on every page until the user picks a new username (profile_edit.php clears the flag) -->
+    <div class="flash flash-notice">
+        Moderator je promenio vaše korisničko ime jer nije bilo primereno.
+        Možete izabrati novo u <a href="<?= url('profile_edit.php') ?>">Podešavanjima</a>.
+    </div>
+<?php endif; ?>
 <?php foreach (get_flashes() as $f): ?>
     <div class="flash flash-<?= e($f['type']) ?>"><?= e($f['msg']) ?></div>
 <?php endforeach; ?>
