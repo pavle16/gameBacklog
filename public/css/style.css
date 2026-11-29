@@ -332,7 +332,7 @@ button:disabled:active {
 .game-cover {
   display: block;
   width: 100%;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 3 / 2;          /* RAWG covers are 600x400 (landscape) */
   object-fit: cover;
   border: 2px solid #000;
   background: var(--ink-2);
@@ -406,14 +406,14 @@ button:disabled:active {
 
 .game-detail {
   display: grid;
-  grid-template-columns: minmax(180px, 280px) 1fr;
+  grid-template-columns: minmax(240px, 420px) 1fr;
   gap: 2rem;
   align-items: start;
   margin-bottom: 2.5rem;
 }
 .game-detail-cover {
   width: 100%;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 3 / 2;          /* RAWG covers are 600x400 (landscape) */
   object-fit: cover;
   border: 2px solid #000;
   box-shadow: 6px 6px 0 var(--tomato);
@@ -516,8 +516,8 @@ tr:hover td { background: rgba(242, 177, 52, .06); }
   margin-bottom: 1.8rem;
 }
 .entry-header img {
-  width: 96px;
-  aspect-ratio: 3 / 4;
+  width: 150px;
+  aspect-ratio: 3 / 2;          /* RAWG covers are 600x400 (landscape) */
   object-fit: cover;
   border: 2px solid #000;
   box-shadow: var(--shadow);
@@ -574,8 +574,8 @@ button.btn-small {
   min-width: 12rem;
 }
 .entry-thumb {
-  width: 40px;
-  aspect-ratio: 3 / 4;
+  width: 60px;                  /* 60x40 thumbnail */
+  aspect-ratio: 3 / 2;          /* RAWG covers are 600x400 (landscape) */
   object-fit: cover;
   border: 1px solid #000;
   flex-shrink: 0;
@@ -688,8 +688,8 @@ td .inline-form { margin: 0; }
 /* current cover + "Ukloni omot" on edit */
 .cover-current { display: flex; align-items: center; gap: 1rem; }
 .cover-current img {
-  width: 72px;
-  aspect-ratio: 3 / 4;
+  width: 120px;
+  aspect-ratio: 3 / 2;          /* RAWG covers are 600x400 (landscape) */
   object-fit: cover;
   border: 2px solid #000;
 }
@@ -820,6 +820,6 @@ th.num, td.num { text-align: right; white-space: nowrap; }
   .form { box-shadow: 4px 4px 0 var(--tomato); }
   .game-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1rem; }
   .game-detail { grid-template-columns: 1fr; }
-  .game-detail-cover { max-width: 240px; }
+  .game-detail-cover { max-width: 420px; }
   .hero { padding: 1.4rem 1.2rem 1.6rem; box-shadow: 4px 4px 0 var(--tomato); }
 }

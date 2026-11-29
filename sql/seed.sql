@@ -153,3 +153,37 @@ INSERT INTO entries (user_id, game_id, status, rating, review, notes, started_at
 (5, 2,  'dropped',   6,  'Too punishing for me right now.', NULL, '2026-09-10', NULL, 12.0, '2026-09-10 19:00:00'),
 (5, 30, 'completed', 9,  NULL, NULL, '2026-10-20', '2026-11-15', 26.0, '2026-10-20 23:30:00'),
 (5, 28, 'backlog',   NULL, NULL, NULL, NULL, NULL, 0, '2026-11-01 18:00:00');
+
+-- ---------- Covers ----------
+-- Images from RAWG (https://rawg.io), downloaded once with tools/fetch_seed_covers.php.
+-- The files are committed in public/uploads/covers/ (seed-*.jpg), so covers work after a fresh clone.
+UPDATE games SET cover_path = 'seed-1-the-witcher-3-wild-hunt.jpg' WHERE id = 1;
+UPDATE games SET cover_path = 'seed-2-elden-ring.jpg' WHERE id = 2;
+UPDATE games SET cover_path = 'seed-3-hades.jpg' WHERE id = 3;
+UPDATE games SET cover_path = 'seed-4-hollow-knight.jpg' WHERE id = 4;
+UPDATE games SET cover_path = 'seed-5-stardew-valley.jpg' WHERE id = 5;
+UPDATE games SET cover_path = 'seed-6-celeste.jpg' WHERE id = 6;
+UPDATE games SET cover_path = 'seed-7-slay-the-spire.jpg' WHERE id = 7;
+UPDATE games SET cover_path = 'seed-8-red-dead-redemption-2.jpg' WHERE id = 8;
+UPDATE games SET cover_path = 'seed-9-god-of-war.jpg' WHERE id = 9;
+UPDATE games SET cover_path = 'seed-10-the-legend-of-zelda-breath-of-the-wild.jpg' WHERE id = 10;
+UPDATE games SET cover_path = 'seed-11-super-mario-odyssey.jpg' WHERE id = 11;
+UPDATE games SET cover_path = 'seed-12-portal-2.jpg' WHERE id = 12;
+UPDATE games SET cover_path = 'seed-13-doom-eternal.jpg' WHERE id = 13;
+UPDATE games SET cover_path = 'seed-14-baldur-s-gate-3.jpg' WHERE id = 14;
+UPDATE games SET cover_path = 'seed-15-disco-elysium.jpg' WHERE id = 15;
+UPDATE games SET cover_path = 'seed-16-cyberpunk-2077.jpg' WHERE id = 16;
+UPDATE games SET cover_path = 'seed-17-resident-evil-4.jpg' WHERE id = 17;
+UPDATE games SET cover_path = 'seed-18-street-fighter-6.jpg' WHERE id = 18;
+UPDATE games SET cover_path = 'seed-19-forza-horizon-5.jpg' WHERE id = 19;
+UPDATE games SET cover_path = 'seed-20-civilization-vi.jpg' WHERE id = 20;
+UPDATE games SET cover_path = 'seed-21-minecraft.jpg' WHERE id = 21;
+UPDATE games SET cover_path = 'seed-22-dead-cells.jpg' WHERE id = 22;
+UPDATE games SET cover_path = 'seed-23-persona-5-royal.jpg' WHERE id = 23;
+UPDATE games SET cover_path = 'seed-24-sekiro-shadows-die-twice.jpg' WHERE id = 24;
+UPDATE games SET cover_path = 'seed-25-outer-wilds.jpg' WHERE id = 25;
+UPDATE games SET cover_path = 'seed-26-ea-sports-fc-24.jpg' WHERE id = 26;
+UPDATE games SET cover_path = 'seed-27-rocket-league.jpg' WHERE id = 27;
+UPDATE games SET cover_path = 'seed-28-alan-wake-2.jpg' WHERE id = 28;
+UPDATE games SET cover_path = 'seed-29-factorio.jpg' WHERE id = 29;
+UPDATE games SET cover_path = 'seed-30-balatro.jpg' WHERE id = 30;

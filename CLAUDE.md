@@ -17,7 +17,7 @@ UI text is in Serbian (Latin script). Code, comments and variable names in Engli
   (arrays like ?q[]=x fall back to the default; query_int accepts whole numbers >= 1 only),
   post_str($key, $trim = true) – the only way to read TEXT fields from $_POST (array or missing -> '';
   pass false for passwords); ids use (int), checkboxes isset(); verify_csrf() also rejects a non-string token,
-  page_url($path, $filters, $page), COVERS_DIR + delete_cover_file($fileName),
+  page_url($path, $filters, $page), COVERS_DIR + delete_cover_file($fileName) (never deletes "seed-*" files),
   post_too_large() (POST over post_max_size arrives empty – check it BEFORE verify_csrf() on upload forms),
   MONTHS_SR, empty_months($n) (last $n months as ['2026-11' => 0, ...], oldest first – fill SQL results into it
   so charts have no gaps), month_label('2026-11') -> 'nov 2026', CHART_JS_URL (pinned Chart.js CDN version),
@@ -57,6 +57,7 @@ UI text is in Serbian (Latin script). Code, comments and variable names in Engli
   - moderation.php – dashboard (counts + links)
   - games.php – list, title search, pagination, delete forms (confirm shows how many entries cascade)
   - game_form.php (add) / ?id= (edit) – game + genre/platform links saved in ONE transaction;
+    title must be unique (SELECT COUNT(*) ... WHERE title = ? AND id <> ?, case-insensitive by collation);
     cover upload: jpg/png/webp only (checked with finfo), max 2 MB, random file name, old file deleted
     after commit, "Ukloni omot" checkbox
   - game_delete.php – POST only; CASCADE removes entries + links; deletes the cover file
@@ -89,7 +90,16 @@ UI text is in Serbian (Latin script). Code, comments and variable names in Engli
 - public/css/style.css – all styles
 - public/js/app.js – every page: data-confirm forms; public/js/entry_form.js – show/hide fields by status (UX only)
 - public/img/placeholder.svg – cover when cover_path is NULL; public/uploads/covers/ – uploaded covers
-  (contents gitignored, only .gitkeep is committed so the folder exists after a clone)
+  (.gitignore ignores the FILES covers/*, then re-includes .gitkeep and seed-* – a re-include only works when
+  the folder itself is not ignored). seed-<id>-<slug>.jpg = committed seed covers from RAWG (600x400 crops).
+  All cover frames in style.css use aspect-ratio: 3 / 2 to match (placeholder.svg is 600x400 too),
+  set by the UPDATE statements at the end of seed.sql; game_form/game_delete only clear cover_path for them.
+  Footer credit "Podaci i slike: RAWG" (https://rawg.io) is required by the RAWG terms.
+- tools/fetch_seed_covers.php – one-time developer tool, NOT part of the app: CLI only (PHP_SAPI check, 404 in a
+  browser); needs $config['rawg_key']; for games with cover_path NULL: RAWG search (page_size=1) ->
+  background_image with "crop/600/400/" after "/media/" -> saves seed-<id>-<slug>.jpg, sets cover_path,
+  prints a log line per game + UPDATE lines for seed.sql. Check "<- RAWG name" lines by hand
+  (God of War matched the 2005 game; replaced manually with RAWG "god-of-war-2")
 - sql/schema.sql, sql/seed.sql – schema + test data (all test users: password123)
 - docs/vodic-kroz-kod.html – study guide for the defense (Serbian, print to PDF with Ctrl+P);
   update it when pages, queries or helpers change. docs/er-diagram.png – ER diagram

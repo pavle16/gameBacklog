@@ -85,6 +85,14 @@ if ($tooLarge) {
         $errors[] = 'Naziv je obavezan.';
     } elseif (mb_strlen($values['title']) > 200) {
         $errors[] = 'Naziv može imati najviše 200 karaktera.';
+    } else {
+        // No duplicates in the catalog. The collation ignores case ("hades" = "Hades").
+        // On edit, the game's own row is skipped (id <> ?), so saving without renaming still works.
+        $stmt = $pdo->prepare('SELECT COUNT(*) FROM games WHERE title = ? AND id <> ?');
+        $stmt->execute([$values['title'], $isEdit ? $game['id'] : 0]);
+        if ($stmt->fetchColumn() > 0) {
+            $errors[] = 'Igra „' . $values['title'] . '“ već postoji u katalogu.';
+        }
     }
     if ($values['release_year'] !== '') {
         $year = filter_var($values['release_year'], FILTER_VALIDATE_INT);
@@ -177,6 +185,7 @@ if ($tooLarge) {
         }
 
         // Only after a successful commit: remove the old file if it was replaced or removed
+        // (delete_cover_file() skips "seed-..." files – they belong to the repo, only cover_path is cleared)
         if ($oldCover !== null && $oldCover !== $coverPath) {
             delete_cover_file($oldCover);
         }

@@ -1,5 +1,7 @@
 config/config.local.php
 docs/vodic-kroz-kod.html
-# uploaded covers (keep the empty folder in git)
+# uploaded covers: ignore the FILES (not the folder itself – git can't re-include files
+# inside an ignored folder), then allow the folder placeholder and the committed seed covers
 public/uploads/covers/*
 !public/uploads/covers/.gitkeep
+!public/uploads/covers/seed-*

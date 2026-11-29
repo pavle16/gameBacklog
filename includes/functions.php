@@ -107,8 +107,10 @@ function cover_url(?string $coverPath): string {
 const COVERS_DIR = __DIR__ . '/../public/uploads/covers';
 
 // Delete a cover file from disk (if there is one). basename() keeps the path inside COVERS_DIR.
+// Seed covers ("seed-...jpg") are committed to git and used by seed.sql, so they are NEVER deleted –
+// replacing or removing such a cover (game_form.php) or deleting the game (game_delete.php) only clears cover_path.
 function delete_cover_file(?string $fileName): void {
-    if ($fileName) {
+    if ($fileName && !str_starts_with($fileName, 'seed-')) {
         $path = COVERS_DIR . '/' . basename($fileName);
         if (is_file($path)) {
             unlink($path);
