@@ -85,8 +85,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $formUsername = $_POST['username'] ?? $user['username'];
 $formEmail    = $_POST['email'] ?? $user['email'];
 
-$roleNames = ['user' => 'Korisnik', 'moderator' => 'Moderator', 'admin' => 'Administrator'];
-
 $pageTitle = 'Moj profil';
 require __DIR__ . '/includes/header.php';
 ?>
@@ -152,7 +150,7 @@ require __DIR__ . '/includes/header.php';
     <h2>Informacije o nalogu</h2>
     <dl class="info-list">
         <dt>Uloga</dt>
-        <dd><?= e($roleNames[$user['role']] ?? $user['role']) ?></dd>
+        <dd><?= e(USER_ROLES[$user['role']] ?? $user['role']) ?></dd>
         <dt>Registrovan</dt>
         <dd><?= e(date('d.m.Y', strtotime($user['created_at']))) ?></dd>
     </dl>

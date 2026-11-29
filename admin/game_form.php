@@ -38,8 +38,12 @@ $platforms   = $pdo->query('SELECT id, name FROM platforms ORDER BY name')->fetc
 $genreIds    = array_column($genres, 'id');       // e.g. [3, 1, 7, ...]
 $platformIds = array_column($platforms, 'id');
 
+// A too-big upload arrives as an EMPTY POST, so it is treated like a GET (saved/default values) + an error
+$tooLarge = post_too_large();
+$isPost   = $_SERVER['REQUEST_METHOD'] === 'POST' && !$tooLarge;
+
 // ---------- 2. Current form values ----------
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($isPost) {
     $values = [
         'title'        => trim($_POST['title'] ?? ''),
         'release_year' => trim($_POST['release_year'] ?? ''),
@@ -69,7 +73,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 // ---------- 3. Validate and save ----------
 $errors = [];
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($tooLarge) {
+    // Nothing is saved here, so skipping the CSRF check is safe – there is no token to check anyway
+    $errors[] = 'Fajl je prevelik (maksimalno 2 MB).';
+} elseif ($isPost) {
     verify_csrf();
 
     $maxYear = (int) date('Y') + 1;

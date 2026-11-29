@@ -9,11 +9,13 @@ UI text is in Serbian (Latin script). Code, comments and variable names in Engli
 - includes/init.php – every page starts with require_once of this (session, db, helpers, auth)
 - includes/functions.php – e(), url(), redirect(), csrf_field(), verify_csrf(), flash(), old(),
   cover_url() (cover_path = file name in public/uploads/covers, NULL → placeholder), status_label(),
+  USER_ROLES (role ENUM value => Serbian label; keys = whitelist of valid roles),
   ENTRY_STATUSES, status_tabs() (['all' => 'Sve', status => label...], also a whitelist for ?status=),
   empty_to_null(), format_date(), not_found() (404 page + exit),
   query_str($key, $default) / query_int($key, $default) – the only way pages read $_GET
   (arrays like ?q[]=x fall back to the default; query_int accepts whole numbers >= 1 only),
-  page_url($path, $filters, $page), COVERS_DIR + delete_cover_file($fileName)
+  page_url($path, $filters, $page), COVERS_DIR + delete_cover_file($fileName),
+  post_too_large() (POST over post_max_size arrives empty – check it BEFORE verify_csrf() on upload forms)
 - includes/pagination.php – shared pagination links; set $page, $totalPages, $pagePath, $pageFilters, then require it
 - includes/footer.php loads public/js/app.js on every page (data-confirm="..." on a form = confirm() before submit);
   pages can set $pageScripts = [...] for extra scripts
@@ -29,6 +31,7 @@ UI text is in Serbian (Latin script). Code, comments and variable names in Engli
   - library.php?status= (own entries, tabs per status)
   - entry_form.php?game_id= (add) / ?id= (edit own entry), entry_delete.php (POST, own entry only)
 - admin/ – every page: require_once __DIR__ . '/../includes/init.php'; require_role('moderator', 'admin');
+  (exception: users.php uses require_role('admin'))
   - moderation.php – dashboard (counts + links)
   - games.php – list, title search, pagination, delete forms (confirm shows how many entries cascade)
   - game_form.php (add) / ?id= (edit) – game + genre/platform links saved in ONE transaction;
@@ -39,6 +42,10 @@ UI text is in Serbian (Latin script). Code, comments and variable names in Engli
     only from the $types whitelist; names required, max 50, unique, valid UTF-8
   - reviews.php?tab=visible|removed – soft delete: sets review_removed 0/1, never deletes text
     (keeps updated_at unchanged)
+  - users.php?q=&role=&page= – ADMIN ONLY (require_role('admin')): user list, search, role filter, pagination,
+    role change per row (POST + CSRF). Server checks: role must be a USER_ROLES key; no changing your own role
+    (form hidden on own row + server check); last admin can never be demoted; redirect keeps the filters.
+    Role changes apply on the user's next request because current_user() reads the role from the DB.
 - api/ – JSON endpoints (stats, export) – not built yet
 - public/css/style.css – all styles
 - public/js/app.js – every page: data-confirm forms; public/js/entry_form.js – show/hide fields by status (UX only)

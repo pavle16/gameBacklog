@@ -48,6 +48,15 @@ function csrf_field(): string {
     return '<input type="hidden" name="csrf" value="' . csrf_token() . '">';
 }
 
+// True when a POST was bigger than post_max_size (php.ini). PHP then throws the whole body away,
+// so $_POST and $_FILES are empty – even the CSRF token is missing. Check this BEFORE verify_csrf().
+function post_too_large(): bool {
+    return $_SERVER['REQUEST_METHOD'] === 'POST'
+        && empty($_POST)
+        && empty($_FILES)
+        && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0;
+}
+
 function verify_csrf(): void {
     if (!hash_equals(csrf_token(), $_POST['csrf'] ?? '')) {
         http_response_code(400);
@@ -92,6 +101,13 @@ function delete_cover_file(?string $fileName): void {
         }
     }
 }
+
+// The 3 values of the users.role ENUM => Serbian label. The keys are also the whitelist of valid roles.
+const USER_ROLES = [
+    'user'      => 'Korisnik',
+    'moderator' => 'Moderator',
+    'admin'     => 'Administrator',
+];
 
 // The 4 values of the entries.status ENUM, in display order
 const ENTRY_STATUSES = ['backlog', 'playing', 'completed', 'dropped'];
