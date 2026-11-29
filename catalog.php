@@ -92,10 +92,6 @@ $activeFilters = array_filter([
 ]);
 $hasFilters = (bool) array_diff_key($activeFilters, ['sort' => true]);   // sort alone is not a filter
 
-function page_url(int $p, array $filters): string {
-    return url('catalog.php') . '?' . http_build_query($filters + ['page' => $p]);
-}
-
 $pageTitle = 'Katalog';
 require __DIR__ . '/includes/header.php';
 ?>
@@ -175,25 +171,11 @@ require __DIR__ . '/includes/header.php';
         <?php endforeach; ?>
     </ul>
 
-    <?php if ($totalPages > 1): ?>
-        <nav class="pagination" aria-label="Stranice">
-            <?php if ($page > 1): ?>
-                <a href="<?= e(page_url($page - 1, $activeFilters)) ?>">&laquo; Prethodna</a>
-            <?php endif; ?>
-
-            <?php for ($p = 1; $p <= $totalPages; $p++): ?>
-                <?php if ($p === $page): ?>
-                    <span class="current" aria-current="page"><?= $p ?></span>
-                <?php else: ?>
-                    <a href="<?= e(page_url($p, $activeFilters)) ?>"><?= $p ?></a>
-                <?php endif; ?>
-            <?php endfor; ?>
-
-            <?php if ($page < $totalPages): ?>
-                <a href="<?= e(page_url($page + 1, $activeFilters)) ?>">Sledeća &raquo;</a>
-            <?php endif; ?>
-        </nav>
-    <?php endif; ?>
+    <?php
+    $pagePath    = 'catalog.php';
+    $pageFilters = $activeFilters;
+    require __DIR__ . '/includes/pagination.php';
+    ?>
 <?php endif; ?>
 
 <?php require __DIR__ . '/includes/footer.php'; ?>

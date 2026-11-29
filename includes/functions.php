@@ -30,6 +30,12 @@ function redirect(string $path): never {
     exit;
 }
 
+// Link to one page of a list, keeping the active filters:
+// page_url('catalog.php', ['genre' => 3], 2) -> /gameBacklog/catalog.php?genre=3&page=2
+function page_url(string $path, array $filters, int $page): string {
+    return url($path) . '?' . http_build_query($filters + ['page' => $page]);
+}
+
 // ---------- CSRF protection ----------
 function csrf_token(): string {
     if (empty($_SESSION['csrf'])) {
@@ -72,6 +78,19 @@ function cover_url(?string $coverPath): string {
     return $coverPath
         ? url('public/uploads/covers/' . $coverPath)
         : url('public/img/placeholder.svg');
+}
+
+// Folder on disk where uploaded covers are saved
+const COVERS_DIR = __DIR__ . '/../public/uploads/covers';
+
+// Delete a cover file from disk (if there is one). basename() keeps the path inside COVERS_DIR.
+function delete_cover_file(?string $fileName): void {
+    if ($fileName) {
+        $path = COVERS_DIR . '/' . basename($fileName);
+        if (is_file($path)) {
+            unlink($path);
+        }
+    }
 }
 
 // The 4 values of the entries.status ENUM, in display order

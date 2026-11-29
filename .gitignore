@@ -1,2 +1,5 @@
 config/config.local.php
 docs/vodic-kroz-kod.html
+# uploaded covers (keep the empty folder in git)
+public/uploads/covers/*
+!public/uploads/covers/.gitkeep

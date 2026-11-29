@@ -12,7 +12,9 @@ UI text is in Serbian (Latin script). Code, comments and variable names in Engli
   ENTRY_STATUSES, status_tabs() (['all' => 'Sve', status => label...], also a whitelist for ?status=),
   empty_to_null(), format_date(), not_found() (404 page + exit),
   query_str($key, $default) / query_int($key, $default) – the only way pages read $_GET
-  (arrays like ?q[]=x fall back to the default; query_int accepts whole numbers >= 1 only)
+  (arrays like ?q[]=x fall back to the default; query_int accepts whole numbers >= 1 only),
+  page_url($path, $filters, $page), COVERS_DIR + delete_cover_file($fileName)
+- includes/pagination.php – shared pagination links; set $page, $totalPages, $pagePath, $pageFilters, then require it
 - includes/footer.php loads public/js/app.js on every page (data-confirm="..." on a form = confirm() before submit);
   pages can set $pageScripts = [...] for extra scripts
 - includes/auth.php – current_user(), is_logged_in(), has_role(), require_login(), require_role(), login_user()
@@ -26,10 +28,22 @@ UI text is in Serbian (Latin script). Code, comments and variable names in Engli
   - catalog.php (filters + pagination), game.php?id= (detail + reviews)
   - library.php?status= (own entries, tabs per status)
   - entry_form.php?game_id= (add) / ?id= (edit own entry), entry_delete.php (POST, own entry only)
-- admin/ – moderator + admin pages, api/ – JSON endpoints (stats, export)
+- admin/ – every page: require_once __DIR__ . '/../includes/init.php'; require_role('moderator', 'admin');
+  - moderation.php – dashboard (counts + links)
+  - games.php – list, title search, pagination, delete forms (confirm shows how many entries cascade)
+  - game_form.php (add) / ?id= (edit) – game + genre/platform links saved in ONE transaction;
+    cover upload: jpg/png/webp only (checked with finfo), max 2 MB, random file name, old file deleted
+    after commit, "Ukloni omot" checkbox
+  - game_delete.php – POST only; CASCADE removes entries + links; deletes the cover file
+  - taxonomy.php – genres + platforms; hidden action add_/rename_/delete_genre|platform; table names
+    only from the $types whitelist; names required, max 50, unique, valid UTF-8
+  - reviews.php?tab=visible|removed – soft delete: sets review_removed 0/1, never deletes text
+    (keeps updated_at unchanged)
+- api/ – JSON endpoints (stats, export) – not built yet
 - public/css/style.css – all styles
 - public/js/app.js – every page: data-confirm forms; public/js/entry_form.js – show/hide fields by status (UX only)
-- public/img/placeholder.svg – cover when cover_path is NULL; public/uploads/covers (uploads gitignored)
+- public/img/placeholder.svg – cover when cover_path is NULL; public/uploads/covers/ – uploaded covers
+  (contents gitignored, only .gitkeep is committed so the folder exists after a clone)
 - sql/schema.sql, sql/seed.sql – schema + test data (all test users: password123)
 - docs/vodic-kroz-kod.html – study guide for the defense (Serbian, print to PDF with Ctrl+P);
   update it when pages, queries or helpers change. docs/er-diagram.png – ER diagram

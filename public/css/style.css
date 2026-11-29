@@ -605,6 +605,93 @@ button.btn-small {
   line-height: 1.1;
 }
 
+/* ---------- Moderator panel (admin/) ---------- */
+
+/* dashboard: one card per count */
+.dash-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 1rem;
+  margin: 0 0 2rem;
+  padding: 0;
+  list-style: none;
+}
+.dash-card {
+  display: block;
+  height: 100%;
+  padding: 1rem 1.1rem;
+  color: var(--paper);
+  text-decoration: none;
+  font-family: var(--font-mono);
+  font-size: .8rem;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  background: var(--ink-2);
+  border: 2px solid #000;
+  box-shadow: var(--shadow);
+}
+.dash-card:hover { background: var(--mustard); color: var(--ink); }
+.dash-card strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  letter-spacing: 0;
+}
+
+/* search on the left, "Dodaj igru" on the right */
+.admin-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+/* small one-line forms: search, add/rename genre */
+.search-form,
+.inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .6rem;
+  margin: 0;
+}
+.inline-form { margin-bottom: 1rem; }
+td .inline-form { margin: 0; }
+.inline-form input { min-width: 12rem; }
+
+/* genre / platform checkboxes in the game form */
+.checkbox-group {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: .5rem 1rem;
+  margin: 0;
+  padding: .8rem 1rem 1rem;
+  border: 2px solid var(--ink-3);
+}
+.checkbox-group legend {
+  padding: 0 .4rem;
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--paper-dim);
+}
+
+/* current cover + "Ukloni omot" on edit */
+.cover-current { display: flex; align-items: center; gap: 1rem; }
+.cover-current img {
+  width: 72px;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border: 2px solid #000;
+}
+
+.review-actions { margin-top: .8rem; }
+.review-removed { border-left-color: var(--plum); opacity: .8; }
+
 /* ---------- Footer ---------- */
 
 .site-footer {
